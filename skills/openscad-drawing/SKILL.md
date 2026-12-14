@@ -1,12 +1,12 @@
 ---
 name: openscad-drawing
 description: Make clean dimensioned engineering drawings (SVG, true-size PDF, PNG) from OpenSCAD models, with orthographic views, automatic hidden lines, hatched sections, dimensions, hole callouts, a title block, and a parameter drawing showing which .scad variable controls which dimension. Use this whenever someone wants a technical, shop, fabrication or dimensioned drawing of a .scad model or of a part they describe, wants to document or annotate an OpenSCAD part, asks for views or a section of it, or wants to see or adjust how a model's variables affect its shape - even if they only say "drawing" or "PNG of the part".
-compatibility: python3, OpenSCAD 2021.01 or newer; rsvg-convert for PDF and PNG output.
+compatibility: the `scaddraw` command (install with uv), OpenSCAD 2021.01 or newer; rsvg-convert for PDF and PNG output.
 ---
 
 # Drawings from OpenSCAD models
 
-`scripts/scaddraw.py` does the geometry: OpenSCAD meshes the model, and the script projects it, finds visible and hidden edges, hatches sections, lays out the sheet and draws. You decide what to show and what to dimension. No OpenSCAD drawing library is needed.
+The `scaddraw` package does the geometry: OpenSCAD meshes the model, and it projects it, finds visible and hidden edges, hatches sections, lays out the sheet and draws. You decide what to show and what to dimension. No OpenSCAD drawing library is needed.
 
 ## Ask before guessing a size
 
@@ -23,11 +23,19 @@ Do not ask about things that only affect presentation (sheet, scale, views, proj
 
 If nobody can answer (a scripted or unattended run, or you were told not to ask), pick the most likely reading, and put it in the sheet's `notes` as well as in your reply, so it travels with the drawing.
 
+## Setup
+
+Check `scaddraw --help`. If the command is missing, install it once (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+uv tool install git+https://github.com/diegob94/openscad-skills
+```
+
 ## Workflow
 
 1. Write the model as a `.scad` file (or use the user's), in millimetres, with named variables. Use `$fn` of at least 64: facets that turn more than 20 degrees are drawn as edges.
-2. Copy `scripts/scaddraw.py` beside it and write a short `drawing.py` (below), so the user can regenerate the sheet. Take every size from `part.params`, never retype a number: then changing the `.scad` updates the drawing.
-3. Save both sheets (the shop drawing and the parameter drawing) and run `python3 drawing.py`. Fix every `LAYOUT:` line it prints.
+2. Write a short `drawing.py` (below) beside it, so the user can regenerate the sheet. Take every size from `part.params`, never retype a number: then changing the `.scad` updates the drawing.
+3. Save both sheets (the shop drawing and the parameter drawing) and run `scaddraw drawing.py`. Fix every `LAYOUT:` line it prints.
 4. Open the PNG and look. The check cannot tell whether a dimension is missing, duplicated or confusing. Could someone make the part from this sheet alone?
 
 ## Example
@@ -67,7 +75,7 @@ The user wants to see how the variables in the `.scad` file relate to the model,
 - **Say what each dimension is.** Pass `var=` to `dim_h`, `dim_v`, `diameter` or `radius`: a variable name, or simple arithmetic to label the shop drawing's size check. The script raises if it does not equal the measured size. Never silence that by dropping `var=`; fix the points or the expression. The parameter sheet keeps only annotations whose `var=` is a single input (`"plate_l"`, `"inset[0]"`); everything else is left off it.
 - **Cover the parameters.** `save(..., params=True)` lists inputs that appear on no dimension. Add a dimension that measures each geometric one directly, even if the shop drawing would not need it. Counts, angles and settings may stay table-only; tell the user which.
 - The parameter sheet moves to larger paper if the names do not fit. It is for understanding the model, not for manufacture.
-- **Trying values:** `python3 drawing.py -D plate_l=180 -D hole_inset=15` redraws with new values without editing the `.scad` (it overwrites the PNGs; run without `-D` to restore). Mention this to the user. It works only for top-level variables of the file given to `Model`, not of files it includes.
+- **Trying values:** `scaddraw drawing.py -D plate_l=180 -D hole_inset=15` redraws with new values without editing the `.scad` (it overwrites the PNGs; run without `-D` to restore). Mention this to the user. It works only for top-level variables of the file given to `Model`, not of files it includes.
 
 ## API
 
