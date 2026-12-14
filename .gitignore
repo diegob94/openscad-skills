@@ -1,0 +1,7 @@
+__pycache__/
+*.egg-info/
+dist/
+.venv/
+examples/**/plate_*.svg
+examples/**/plate_*.pdf
+examples/**/plate_*.png
