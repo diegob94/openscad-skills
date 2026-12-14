@@ -15,7 +15,7 @@ The `openscad-drawing` skill needs the `scaddraw` command, a Python package inst
 uv tool install git+https://github.com/diegob94/openscad-skills
 ```
 
-From a local checkout use `uv tool install .` instead. Drawing scripts are run with `scaddraw drawing.py [-D name=value ...]`, which makes `from scaddraw import Model, View, Sheet` work.
+From a local checkout use `uv tool install .` instead. Drawing scripts are run with `scaddraw drawing.py [-D name=value ...]`, which makes `from scaddraw import Model, View, Sheet` work. A complete example is in [`examples/plate`](examples/plate): `cd examples/plate && scaddraw drawing.py`.
 
 The skills are installed separately:
 
